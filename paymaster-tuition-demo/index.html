@@ -16,7 +16,7 @@
 .alts{display:flex;justify-content:center;gap:24px;margin:21px auto;font-size:14px}
 .newBridge{margin:16px 0 22px}.offer{position:relative;isolation:isolate;overflow:hidden;border-radius:13px;background:linear-gradient(115deg,#edf8ff,#d6eaff);color:#134785;padding:16px;font-size:14px}.offer strong{display:block;font-size:clamp(16px,4.7vw,19px)}.offer b{font-size:20px;color:#047acc}.offer #what{font-size:12px;margin-top:5px}.art{width:40%;height:100%;position:absolute;inset:0 -6px auto auto;z-index:-1}
 #entryHint{font-size:14px;margin:10px 0;color:#3c5065}.newBridge iframe{display:block;width:100%;height:60px;border:0}.mock{display:flex;align-items:center;gap:8px;font-size:13px;color:#647384;margin:9px 0}.mock button{padding:6px 8px;background:#edf7ff;border-radius:7px}#err{font-size:12px;color:#58768d}#err.bad,#configError{color:#b33131}
-#verdict{padding:15px;color:#234c73;background:#f0f6fd;border-radius:12px;font-size:14px}#verdict.good{color:#006c53;background:#eafaf3}#verdict b{font-size:17px;display:block;margin:4px 0}#change{display:block;margin:12px auto;font-size:14px}
+#verdict{padding:15px;color:#234c73;background:#f0f6fd;border-radius:12px;font-size:14px}#verdict.good{color:#006c53;background:#eafaf3}#verdict b{font-size:17px;display:block;margin:4px 0}
 .cash{font-size:32px;font-weight:800;text-align:center;color:#068ddf;margin:23px 0}
 .demoDialog{border:none;border-radius:18px;width:min(420px,94vw);max-height:88dvh;padding:22px;color:#173451;background:white;font-size:14px}.demoDialog::backdrop{background:#11294770}.heading,.setting,.demoDialog .admin-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.heading{font-size:18px;margin-bottom:14px}.heading .dismiss{font-size:24px}.setting{margin:10px 0}.demoDialog input{padding:7px;border-radius:8px;border:1px solid #c7d4df;width:100px;font:inherit;text-align:right}.demoDialog input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#0798ed}.demoDialog .apply{background:#0798ed;color:#fff;border-radius:22px;padding:12px;width:100%;margin-top:12px}.demoDialog .secondary{font-size:18px;background:#e2f3ff;color:#06699c;min-height:34px;width:36px;padding:0;border-radius:8px;display:inline-block}.demoDialog .detail-note,.demoDialog p{color:#55708c;font-size:13px}.demoDialog .admin-card-head{font-weight:700;margin-bottom:8px}.demoDialog .card{border:1px solid #daebf5;border-radius:12px;padding:13px}.demoDialog .checkbox-option{display:block;margin-bottom:7px}#noticeBody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;max-height:56vh;overflow:auto}
 @media(max-width:1020px){#tools{position:relative;left:auto;top:auto;margin:auto;padding:0;width:min(100%,430px)}#tools .toolLogo,#tools .toolNote,#progress{display:none}#mobile{display:block;font-size:12px;color:#326892;margin-right:auto}#controls{align-items:center;gap:6px;padding:9px}#tools #controls button{font-size:12px;padding:6px 7px}#mobile:before{content:"演示 · "}}
@@ -68,7 +68,7 @@
 <iframe id="pan" title="Coshine 虚拟卡号输入框" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
 <div class="mock"><span>演示卡</span><button data-choice="debit">填入借记卡</button><button data-choice="credit">填入信用卡</button></div>
 <div id="err" role="status">模拟输入框，请勿输入真实卡号。</div></div>
-<div id="result" hidden aria-live="polite"><div id="verdict"></div><button id="change">换卡再试</button></div>
+<div id="result" hidden aria-live="polite"><div id="verdict"></div><button id="change" class="secondary" type="button">换卡再试</button></div>
 </div></template>
 <template id="fieldDoc">
 <style>
@@ -329,6 +329,7 @@ function confirmOrder(){
  showDetails($('confirmFields'),{...draft,photo});
  const action=$('confirmPayment');
  if(needs){
+  action.textContent='继续支付';
   const box=$('confirmUpopCardBridge');
   box.hidden=false;box.innerHTML=$('bridge').innerHTML;
   const offer=one('.offer');
@@ -344,7 +345,7 @@ function confirmOrder(){
   if(!card){
    $('pan').srcdoc='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><body>'+$('fieldDoc').innerHTML+'</body></html>';
    all('[data-choice]').forEach(b=>b.onclick=()=>$('pan').contentWindow.postMessage({type:'demo-select',choice:b.dataset.choice},'*'));
-   action.disabled=true;action.textContent='继续支付';
+   action.disabled=true;
   }else{
    const d=card==='debit',good=d&&saving>0;
    $('verdict').classList.toggle('good',good);
@@ -352,7 +353,7 @@ function confirmOrder(){
    '<b>'+(good?'可享优惠，节省 '+money(saving):!d&&saving?'这张卡不是借记卡':'本单按普通费率支付')+'</b>'+
    (good?'费率从 '+pct(cfg.rate)+' 降至 '+pct(cfg.rate-cfg.discount)+'，优惠后':'按普通费率 '+pct(cfg.rate)+' 支付，')+'手续费为 '+money(fee)+'。';
    $('change').onclick=()=>{card='';go('confirm');$('entry').scrollIntoView({block:'center'})};
-   text('confirmPayment','继续支付 · '+money(total));
+   action.before($('change'));
   }
  }
  action.onclick=()=>{
